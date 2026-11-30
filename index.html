@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ปฏิทินกิจกรรม | วิทยาลัยเทคนิคนางรอง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ส่วนหัวเว็บไซต์ (Header) -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="assets/images/logo.png" alt="โลโก้วิทยาลัยเทคนิคนางรอง" class="brand-logo" />
+        <div class="brand-text">
+          <h1>ปฏิทินกิจกรรมวิทยาลัยเทคนิคนางรอง</h1>
+          <p>Nang Rong Technical College Activity Calendar</p>
+        </div>
+      </div>
+
+      <!-- สวิตช์สลับโหมดครู / ผู้ดูแลระบบ -->
+      <label class="mode-switch" title="เปิดโหมดครูเพื่อเพิ่ม แก้ไข หรือลบกิจกรรม">
+        <input type="checkbox" id="adminToggle" />
+        <span class="switch-slider"></span>
+        <span id="modeLabel" class="switch-text">โหมดทั่วไป</span>
+      </label>
+    </div>
+  </header>
+
+  <!-- เนื้อหาหลัก -->
+  <main class="container main-container">
+    <!-- แถบเครื่องมือสำหรับโหมดครู (แสดงเมื่อเปิดสวิตช์) -->
+    <section id="adminBar" class="admin-bar hidden" aria-label="เครื่องมือผู้ดูแลระบบ">
+      <div class="admin-bar-text">
+        <strong>โหมดครู / ผู้ดูแลระบบ:</strong> คลิกเลือกวันที่เพื่อเพิ่มกิจกรรม หรือแก้ไข/ลบรายการได้ทันที
+      </div>
+      <div class="admin-bar-actions">
+        <button id="openAddModalBtn" class="btn btn-primary" type="button">+ เพิ่มกิจกรรมใหม่</button>
+        <button id="resetDataBtn" class="btn btn-outline-danger" type="button">รีเซ็ตข้อมูลตัวอย่าง</button>
+      </div>
+    </section>
+
+    <!-- โครงสร้างหลัก 2 คอลัมน์ (ซ้าย: ปฏิทิน / ขวา: แผงรายละเอียดวันที่เลือก) -->
+    <div class="workspace-grid">
+      <!-- คอลัมน์ซ้าย: ปฏิทินและตัวกรอง -->
+      <section class="card calendar-panel" aria-label="ตารางปฏิทินและตัวกรอง">
+        <!-- แถบเลื่อนเดือนและสลับมุมมอง -->
+        <div class="calendar-top-bar">
+          <div class="month-controls">
+            <button id="prevMonthBtn" class="btn-circle" type="button" aria-label="เดือนก่อนหน้า">&#10094;</button>
+            <h2 id="monthYearTitle" class="month-title">เดือน ปี พ.ศ.</h2>
+            <button id="nextMonthBtn" class="btn-circle" type="button" aria-label="เดือนถัดไป">&#10095;</button>
+            <button id="todayBtn" class="btn btn-soft" type="button">วันนี้</button>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="รูปแบบการแสดงผล">
+            <button id="gridModeBtn" class="toggle-btn active" type="button">ตาราง</button>
+            <button id="listModeBtn" class="toggle-btn" type="button">รายการทั้งเดือน</button>
+          </div>
+        </div>
+
+        <!-- ปุ่มกรองหมวดหมู่แบบกดเลือกทันที (Filter Pills) -->
+        <div class="filter-pills" id="categoryPills" role="group" aria-label="กรองตามประเภทกิจกรรม">
+          <button type="button" class="pill active" data-category="all">ทั้งหมด</button>
+          <button type="button" class="pill" data-category="academic"><span class="dot academic"></span>วิชาการ</button>
+          <button type="button" class="pill" data-category="activity"><span class="dot activity"></span>กิจกรรมวิทยาลัย</button>
+          <button type="button" class="pill" data-category="meeting"><span class="dot meeting"></span>ประชุม</button>
+          <button type="button" class="pill" data-category="holiday"><span class="dot holiday"></span>วันหยุด</button>
+        </div>
+
+        <!-- ช่องค้นหาและตัวกรองกลุ่มเป้าหมาย -->
+        <div class="search-target-row">
+          <input
+            type="text"
+            id="searchInput"
+            class="form-control"
+            placeholder="ค้นหาชื่อกิจกรรม, สถานที่, หรือหน่วยงาน..."
+            autocomplete="off"
+          />
+          <select id="targetSelect" class="form-control" aria-label="กลุ่มเป้าหมาย">
+            <option value="all">กลุ่มเป้าหมาย: ทั้งหมด</option>
+            <option value="staff">ครูและบุคลากร</option>
+            <option value="student">นักศึกษา ปวช.-ปวส.</option>
+          </select>
+        </div>
+
+        <!-- มุมมองตารางปฏิทิน 7 วัน -->
+        <div id="calendarGridWrapper">
+          <div class="weekdays-row">
+            <div class="sun">อา.</div>
+            <div>จ.</div>
+            <div>อ.</div>
+            <div>พ.</div>
+            <div>พฤ.</div>
+            <div>ศ.</div>
+            <div class="sat">ส.</div>
+          </div>
+          <div id="calendarGrid" class="days-grid"></div>
+        </div>
+
+        <!-- มุมมองรายการทั้งเดือน (Monthly List View) -->
+        <div id="monthlyListWrapper" class="monthly-list hidden"></div>
+      </section>
+
+      <!-- คอลัมน์ขวา: แผงแสดงรายละเอียดกิจกรรมของวันที่เลือก -->
+      <aside class="card detail-panel" aria-label="รายละเอียดกิจกรรมประจำวัน">
+        <div class="detail-panel-header">
+          <div>
+            <span class="detail-subtitle">กิจกรรมประจำวันที่เลือก</span>
+            <h3 id="selectedDateHeading" class="selected-date-title">-</h3>
+          </div>
+          <button id="quickAddDayBtn" class="btn btn-primary btn-sm hidden" type="button">+ เพิ่มในวันนี้</button>
+        </div>
+
+        <div id="dayEventsContainer" class="day-events-list">
+          <!-- แสดงรายการกิจกรรมของวันที่เลือกด้วย JavaScript -->
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ส่วนท้ายเว็บไซต์ -->
+  <footer class="app-footer">
+    <div class="container">
+      <p>&copy; 2026 วิทยาลัยเทคนิคนางรอง (Nang Rong Technical College) | ระบบปฏิทินกิจกรรมออนไลน์</p>
+    </div>
+  </footer>
+
+  <!-- Modal เพิ่ม / แก้ไขกิจกรรม (สำหรับโหมดครู) -->
+  <div id="eventFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalTitle">เพิ่มกิจกรรมใหม่</h3>
+        <button id="closeModalBtn" class="close-btn" type="button" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+
+      <form id="eventForm" class="modal-body">
+        <input type="hidden" id="eventId" />
+
+        <div class="form-group">
+          <label for="eventTitle">ชื่อกิจกรรม <span class="req">*</span></label>
+          <input type="text" id="eventTitle" class="form-control" required placeholder="เช่น พิธีไหว้ครู ประจำปีการศึกษา 2569" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventDate">วันที่จัดกิจกรรม <span class="req">*</span></label>
+            <input type="date" id="eventDate" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="eventTime">เวลา <span class="req">*</span></label>
+            <input type="text" id="eventTime" class="form-control" required placeholder="เช่น 08:30 - 12:00 น." />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventCategory">ประเภทกิจกรรม <span class="req">*</span></label>
+            <select id="eventCategory" class="form-control" required>
+              <option value="academic">วิชาการ</option>
+              <option value="activity">กิจกรรมวิทยาลัย</option>
+              <option value="meeting">ประชุม</option>
+              <option value="holiday">วันหยุด</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="eventTarget">กลุ่มเป้าหมาย <span class="req">*</span></label>
+            <select id="eventTarget" class="form-control" required>
+              <option value="all">ทุกกลุ่มเป้าหมาย (ครูและนักศึกษา)</option>
+              <option value="student">นักศึกษา ปวช.-ปวส.</option>
+              <option value="staff">ครูและบุคลากร</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventLocation">สถานที่ <span class="req">*</span></label>
+            <input type="text" id="eventLocation" class="form-control" required placeholder="เช่น หอประชุมเฉลิมพระเกียรติ" />
+          </div>
+          <div class="form-group">
+            <label for="eventDepartment">หน่วยงานที่รับผิดชอบ <span class="req">*</span></label>
+            <input type="text" id="eventDepartment" class="form-control" required placeholder="เช่น งานกิจกรรมนักเรียนนักศึกษา" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="eventDescription">รายละเอียดเพิ่มเติม</label>
+          <textarea id="eventDescription" class="form-control" rows="3" placeholder="ระบุกำหนดการ การแต่งกาย หรือหมายเหตุเพิ่มเติม..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelModalBtn" class="btn btn-soft" type="button">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกกิจกรรม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
